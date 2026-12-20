@@ -48,7 +48,7 @@ describe('App happy path', () => {
         }),
     );
 
-    render(<App recommend={fakeRecommend} />);
+    render(<App recommend={fakeRecommend} waitForServer={async () => {}} />);
 
     const user = await selectFile(makeCvFile());
     expect(screen.getByText('cv.txt')).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe('App happy path', () => {
 
   it('shows the empty state for a valid response with zero results', async () => {
     const fakeRecommend = vi.fn(async (): Promise<RecommendResponse> => ({ results: [] }));
-    render(<App recommend={fakeRecommend} />);
+    render(<App recommend={fakeRecommend} waitForServer={async () => {}} />);
 
     const user = await selectFile(makeCvFile());
     await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
@@ -95,7 +95,7 @@ describe('App happy path', () => {
       .mockRejectedValueOnce(new RateLimitError())
       .mockResolvedValueOnce({ results: [makeRecommendation()] });
 
-    render(<App recommend={fakeRecommend} />);
+    render(<App recommend={fakeRecommend} waitForServer={async () => {}} />);
 
     const user = await selectFile(makeCvFile());
     await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
@@ -110,7 +110,7 @@ describe('App happy path', () => {
 
   it('shows a generic message for a timeout/5xx/network failure', async () => {
     const fakeRecommend = vi.fn().mockRejectedValueOnce(new RecommendError());
-    render(<App recommend={fakeRecommend} />);
+    render(<App recommend={fakeRecommend} waitForServer={async () => {}} />);
 
     const user = await selectFile(makeCvFile());
     await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
@@ -120,7 +120,7 @@ describe('App happy path', () => {
 
   it('shows a distinct message when the server never becomes healthy', async () => {
     const fakeRecommend = vi.fn().mockRejectedValueOnce(new ServerStartupTimeoutError());
-    render(<App recommend={fakeRecommend} />);
+    render(<App recommend={fakeRecommend} waitForServer={async () => {}} />);
 
     const user = await selectFile(makeCvFile());
     await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
@@ -130,7 +130,7 @@ describe('App happy path', () => {
 
   it('rejects an oversized file before ever calling recommend', async () => {
     const fakeRecommend = vi.fn();
-    render(<App recommend={fakeRecommend} />);
+    render(<App recommend={fakeRecommend} waitForServer={async () => {}} />);
 
     await selectFile(makeCvFile('huge.pdf', 'application/pdf', 6 * 1024 * 1024));
 
@@ -141,12 +141,50 @@ describe('App happy path', () => {
 
   it('rejects a wrong-MIME-type file before ever calling recommend', async () => {
     const fakeRecommend = vi.fn();
-    render(<App recommend={fakeRecommend} />);
+    render(<App recommend={fakeRecommend} waitForServer={async () => {}} />);
 
     await selectFile(makeCvFile('cv.exe', 'application/x-msdownload'));
 
     expect(screen.getByText(/unsupported file type/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /recommend jobs/i })).toBeDisabled();
     expect(fakeRecommend).not.toHaveBeenCalled();
+  });
+});
+
+describe('App server wake-up on load', () => {
+  const noopRecommend = vi.fn();
+
+  it('stays silent when the server answers immediately', async () => {
+    render(<App recommend={noopRecommend} waitForServer={async () => {}} />);
+    await waitFor(() => expect(screen.queryByText(/waking up the server/i)).not.toBeInTheDocument());
+  });
+
+  it('shows a banner while waking, then hides it once ready', async () => {
+    let finish: () => void = () => {};
+    const waitForServer = vi.fn(
+      (_signal?: AbortSignal, onWaking?: () => void) =>
+        new Promise<void>((resolve) => {
+          onWaking?.();
+          finish = resolve;
+        }),
+    );
+    render(<App recommend={noopRecommend} waitForServer={waitForServer} />);
+
+    expect(await screen.findByText(/waking up the server/i)).toBeInTheDocument();
+    finish();
+    await waitFor(() => expect(screen.queryByText(/waking up the server/i)).not.toBeInTheDocument());
+  });
+
+  it('shows a retry button when the server never comes up, and retries', async () => {
+    const waitForServer = vi
+      .fn<(signal?: AbortSignal, onWaking?: () => void) => Promise<void>>()
+      .mockRejectedValueOnce(new ServerStartupTimeoutError())
+      .mockResolvedValueOnce();
+    render(<App recommend={noopRecommend} waitForServer={waitForServer} />);
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /retry/i }));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    expect(waitForServer).toHaveBeenCalledTimes(2);
   });
 });

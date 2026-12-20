@@ -103,6 +103,11 @@ async function waitUntilHealthy(externalSignal: AbortSignal | undefined, onFirst
   }
 }
 
+/** Wake the backend on page load so the cold start overlaps with the visitor choosing a CV. */
+export function waitForServer(signal?: AbortSignal, onWaking?: () => void): Promise<void> {
+  return waitUntilHealthy(signal, () => onWaking?.());
+}
+
 async function postRecommend(file: File, signal: AbortSignal): Promise<RecommendResponse> {
   const formData = new FormData();
   formData.append('file', file);
