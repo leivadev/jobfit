@@ -14,6 +14,6 @@ test('uploads a real CV through the UI and renders recommendations', async ({ pa
   await page.getByRole('button', { name: /recommend jobs/i }).click();
 
   // Recommendation positions are real, dynamic data — assert a rendered
-  // recommendation list item exists, not specific job text.
-  await expect(page.getByRole('listitem').first()).toBeVisible({ timeout: 30_000 });
+  // recommendation detail exists, not specific job text.
+  await expect(page.getByRole('article')).toBeVisible({ timeout: 30_000 });
 });

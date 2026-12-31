@@ -14,7 +14,7 @@ import { EmptyState } from './components/EmptyState';
 import { ErrorBanner, type ErrorVariant } from './components/ErrorBanner';
 import { PrivacyNotice } from './components/PrivacyNotice';
 import { RecommendButton } from './components/RecommendButton';
-import { RecommendationList } from './components/RecommendationList';
+import { Results } from './components/Results';
 import { ServerBanner } from './components/ServerBanner';
 import { useServerStatus, type WaitForServer } from './hooks/useServerStatus';
 
@@ -28,7 +28,7 @@ const LOADING_TEXT: Record<RecommendStage, string> = {
 type ViewState =
   | { kind: 'idle' }
   | { kind: 'loading'; stage: RecommendStage }
-  | { kind: 'recommendations'; recommendations: Recommendation[] }
+  | { kind: 'recommendations'; fileName: string; recommendations: Recommendation[] }
   | { kind: 'empty' }
   | { kind: 'error'; variant: ErrorVariant };
 
@@ -56,7 +56,7 @@ function App({ recommend = defaultRecommend, waitForServer = defaultWaitForServe
       setView(
         response.results.length === 0
           ? { kind: 'empty' }
-          : { kind: 'recommendations', recommendations: response.results },
+          : { kind: 'recommendations', fileName: selectedFile.name, recommendations: response.results },
       );
     } catch (error) {
       let variant: ErrorVariant = 'generic';
@@ -67,6 +67,17 @@ function App({ recommend = defaultRecommend, waitForServer = defaultWaitForServe
       }
       setView({ kind: 'error', variant });
     }
+  }
+
+  function handleUploadNew() {
+    setSelectedFile(null);
+    setView({ kind: 'idle' });
+  }
+
+  if (view.kind === 'recommendations') {
+    return (
+      <Results fileName={view.fileName} recommendations={view.recommendations} onUploadNew={handleUploadNew} />
+    );
   }
 
   return (
@@ -82,7 +93,6 @@ function App({ recommend = defaultRecommend, waitForServer = defaultWaitForServe
         />
       </form>
       <div>
-        {view.kind === 'recommendations' && <RecommendationList recommendations={view.recommendations} />}
         {view.kind === 'empty' && <EmptyState />}
         {view.kind === 'error' && <ErrorBanner variant={view.variant} />}
       </div>

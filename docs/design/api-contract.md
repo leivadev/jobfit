@@ -22,13 +22,15 @@ See `CONTEXT.md` for term definitions (Job, CV, Candidate Profile, Similarity Sc
       "rerank_score": 0.83,
       "exp_years": "2y",
       "keyword": "Python",
-      "snippet": "...",
+      "description": "...",
       "keyword_match": true,
       "exp_distance": 1
     }
   ]
 }
 ```
+
+`description` is the full text of the Job, without the leading position.
 
 The field is `rerank_score`, not `score`: only the Cross-encoder's score is exposed to the client. The Bi-encoder's Similarity Score is an internal detail of candidate selection and never appears in the response — see `CONTEXT.md` for why these are modeled as two distinct concepts.
 

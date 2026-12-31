@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -17,7 +17,7 @@ function makeRecommendation(overrides: Partial<Recommendation> = {}): Recommenda
     rerank_score: 0.83,
     exp_years: '2y',
     keyword: 'Python',
-    snippet: 'Build and maintain backend services.',
+    description: 'Build and maintain backend services.',
     keyword_match: false,
     exp_distance: null,
     ...overrides,
@@ -67,16 +67,11 @@ describe('App happy path', () => {
       ],
     });
 
-    await waitFor(() => expect(screen.getByText('Backend Developer (Python)')).toBeInTheDocument());
-    expect(screen.getByText('QA Engineer')).toBeInTheDocument();
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(screen.getByText('0%')).toBeInTheDocument();
-    expect(screen.getAllByText('Python').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('2y').length).toBeGreaterThan(0);
-
-    // Form stays mounted and usable after results render.
-    expect(screen.getByText(/processed in memory/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /recommend jobs/i })).toBeEnabled();
+    expect(await screen.findByRole('heading', { name: 'Your fits for cv.txt' })).toBeInTheDocument();
+    const list = within(screen.getByRole('list', { name: /recommendations/i }));
+    expect(list.getAllByRole('button')).toHaveLength(2);
+    expect(list.getByRole('button', { name: /QA Engineer.*Globex.*2y/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /recommend jobs/i })).not.toBeInTheDocument();
   });
 
   it('shows the empty state for a valid response with zero results', async () => {
@@ -104,7 +99,7 @@ describe('App happy path', () => {
 
     await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
 
-    await waitFor(() => expect(screen.getByText('Backend Developer (Python)')).toBeInTheDocument());
+    await screen.findByRole('article');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -148,6 +143,78 @@ describe('App happy path', () => {
     expect(screen.getByText(/unsupported file type/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /recommend jobs/i })).toBeDisabled();
     expect(fakeRecommend).not.toHaveBeenCalled();
+  });
+});
+
+describe('App results', () => {
+  const results = [
+    makeRecommendation({ position: 'First Job', description: 'First description.', rerank_score: 0.9 }),
+    makeRecommendation({ position: 'Second Job', description: 'Second description.', rerank_score: 0.5 }),
+    makeRecommendation({ position: 'Third Job', description: 'Third description.', rerank_score: 0.1 }),
+  ];
+
+  async function renderResults() {
+    render(<App recommend={async () => ({ results })} waitForServer={async () => {}} />);
+    const user = await selectFile(makeCvFile());
+    await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
+    await screen.findByRole('article');
+    return user;
+  }
+
+  const detail = () => within(screen.getByRole('article'));
+  const row = (name: RegExp) =>
+    within(screen.getByRole('list', { name: /recommendations/i })).getByRole('button', { name });
+
+  it('selects the first Recommendation by default', async () => {
+    await renderResults();
+
+    expect(detail().getByRole('heading', { name: 'First Job' })).toBeInTheDocument();
+    expect(detail().getByText('First description.')).toBeInTheDocument();
+    expect(detail().getByText('100%')).toBeInTheDocument();
+    expect(row(/First Job/)).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('shows the detail of the clicked row', async () => {
+    const user = await renderResults();
+
+    await user.click(row(/Third Job/));
+
+    expect(detail().getByText('Third description.')).toBeInTheDocument();
+    expect(row(/Third Job/)).toHaveAttribute('aria-current', 'true');
+    expect(row(/First Job/)).not.toHaveAttribute('aria-current');
+  });
+
+  it('moves through the list order with Previous and Next', async () => {
+    const user = await renderResults();
+    const previous = screen.getByRole('button', { name: /previous/i });
+    const next = screen.getByRole('button', { name: /next/i });
+
+    expect(previous).toBeDisabled();
+    await user.click(next);
+    expect(detail().getByText('Second description.')).toBeInTheDocument();
+    await user.click(next);
+    expect(detail().getByText('Third description.')).toBeInTheDocument();
+    expect(next).toBeDisabled();
+    await user.click(previous);
+    expect(detail().getByText('Second description.')).toBeInTheDocument();
+  });
+
+  it('offers a way back to the list from the detail', async () => {
+    const user = await renderResults();
+
+    await user.click(row(/Second Job/));
+    await user.click(screen.getByRole('button', { name: /all jobs/i }));
+
+    expect(screen.queryByRole('button', { name: /all jobs/i })).not.toBeInTheDocument();
+  });
+
+  it('returns to an empty upload form with Upload new CV', async () => {
+    const user = await renderResults();
+
+    await user.click(screen.getByRole('button', { name: /upload new cv/i }));
+
+    expect(screen.getByRole('button', { name: /recommend jobs/i })).toBeDisabled();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 });
 

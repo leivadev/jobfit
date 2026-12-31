@@ -4,7 +4,7 @@ export interface Recommendation {
   rerank_score: number;
   exp_years: string;
   keyword: string;
-  snippet: string;
+  description: string;
   keyword_match: boolean;
   exp_distance: number | null;
 }

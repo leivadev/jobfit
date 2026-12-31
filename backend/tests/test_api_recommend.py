@@ -115,7 +115,7 @@ def test_recommend_response_matches_contract_shape(client):
         "rerank_score",
         "exp_years",
         "keyword",
-        "snippet",
+        "description",
         "keyword_match",
         "exp_distance",
     }
@@ -123,7 +123,7 @@ def test_recommend_response_matches_contract_shape(client):
     assert result["company"] == "Acme"
     assert result["exp_years"] == "2y"
     assert result["keyword"] == "Python"
-    assert result["snippet"] == "Build and maintain backend services in Python."
+    assert result["description"] == "Build and maintain backend services in Python."
     assert result["rerank_score"] == pytest.approx(0.9)
 
 
