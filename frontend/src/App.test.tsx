@@ -209,6 +209,18 @@ describe('App results', () => {
     expect(screen.queryByRole('button', { name: /all jobs/i })).not.toBeInTheDocument();
   });
 
+  it('returns to the same place in the list from the detail', async () => {
+    const user = await renderResults();
+    document.documentElement.scrollTop = 300;
+
+    await user.click(row(/Third Job/));
+    expect(document.documentElement.scrollTop).toBe(0);
+    await user.click(screen.getByRole('button', { name: /previous/i }));
+    await user.click(screen.getByRole('button', { name: /all jobs/i }));
+
+    expect(document.documentElement.scrollTop).toBe(300);
+  });
+
   it('returns to an empty upload form with Upload new CV', async () => {
     const user = await renderResults();
 
