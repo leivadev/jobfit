@@ -13,7 +13,8 @@ export function JobDetail({ recommendation, normalizedScore }: JobDetailProps) {
         <p className="text-gray-600">{recommendation.company}</p>
         <p className="text-sm text-gray-500">
           <span>{Math.round(normalizedScore * 100)}%</span> · <span>{recommendation.exp_years}</span> ·{' '}
-          <span>{recommendation.keyword}</span>
+          <span>{recommendation.keyword}</span> ·{' '}
+          <span>Posted 2020-2023</span>
         </p>
       </header>
       <p className="leading-7 text-gray-700">{recommendation.description}</p>

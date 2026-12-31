@@ -171,6 +171,7 @@ describe('App results', () => {
     expect(detail().getByRole('heading', { name: 'First Job' })).toBeInTheDocument();
     expect(detail().getByText('First description.')).toBeInTheDocument();
     expect(detail().getByText('100%')).toBeInTheDocument();
+    expect(detail().getByText('Posted 2020-2023')).toBeInTheDocument();
     expect(row(/First Job/)).toHaveAttribute('aria-current', 'true');
   });
 
