@@ -52,7 +52,7 @@ export function RecommendationsView({ fileName, recommendations, onUploadNew }: 
       </header>
       <main className="flex w-full flex-1 gap-8 px-6 pb-8 pt-6 lg:gap-12 lg:px-10">
         <aside
-          className={`w-full min-w-0 space-y-3 md:block md:w-80 md:shrink-0 md:self-start md:[@media(min-height:52rem)]:sticky md:[@media(min-height:52rem)]:top-4 lg:w-96 ${isPhoneDetailOpen ? 'hidden' : ''}`}
+          className={`w-full min-w-0 space-y-3 md:block md:w-80 md:shrink-0 md:self-start md:[@media(min-height:45rem)]:sticky md:[@media(min-height:45rem)]:top-4 lg:w-96 ${isPhoneDetailOpen ? 'hidden' : ''}`}
         >
           <h1 className="break-words px-1 text-xl font-semibold text-gray-900">Your fits for {fileName}</h1>
           <RecommendationList recommendations={recommendations} selectedIndex={selectedIndex} onSelect={select} />
