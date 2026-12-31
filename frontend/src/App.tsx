@@ -14,7 +14,7 @@ import { EmptyState } from './components/EmptyState';
 import { ErrorBanner, type ErrorVariant } from './components/ErrorBanner';
 import { PrivacyNotice } from './components/PrivacyNotice';
 import { RecommendButton } from './components/RecommendButton';
-import { Results } from './components/Results';
+import { RecommendationsView } from './components/RecommendationsView';
 import { ServerBanner } from './components/ServerBanner';
 import { useServerStatus, type WaitForServer } from './hooks/useServerStatus';
 
@@ -76,7 +76,7 @@ function App({ recommend = defaultRecommend, waitForServer = defaultWaitForServe
 
   if (view.kind === 'recommendations') {
     return (
-      <Results fileName={view.fileName} recommendations={view.recommendations} onUploadNew={handleUploadNew} />
+      <RecommendationsView fileName={view.fileName} recommendations={view.recommendations} onUploadNew={handleUploadNew} />
     );
   }
 

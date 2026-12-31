@@ -146,14 +146,14 @@ describe('App happy path', () => {
   });
 });
 
-describe('App results', () => {
+describe('App recommendations view', () => {
   const results = [
     makeRecommendation({ position: 'First Job', description: 'First description.', rerank_score: 0.9 }),
     makeRecommendation({ position: 'Second Job', description: 'Second description.', rerank_score: 0.5 }),
     makeRecommendation({ position: 'Third Job', description: 'Third description.', rerank_score: 0.1 }),
   ];
 
-  async function renderResults() {
+  async function renderRecommendations() {
     render(<App recommend={async () => ({ results })} waitForServer={async () => {}} />);
     const user = await selectFile(makeCvFile());
     await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
@@ -166,7 +166,7 @@ describe('App results', () => {
     within(screen.getByRole('list', { name: /recommendations/i })).getByRole('button', { name });
 
   it('selects the first Recommendation by default', async () => {
-    await renderResults();
+    await renderRecommendations();
 
     expect(detail().getByRole('heading', { name: 'First Job' })).toBeInTheDocument();
     expect(detail().getByText('First description.')).toBeInTheDocument();
@@ -176,7 +176,7 @@ describe('App results', () => {
   });
 
   it('shows the detail of the clicked row', async () => {
-    const user = await renderResults();
+    const user = await renderRecommendations();
 
     await user.click(row(/Third Job/));
 
@@ -186,7 +186,7 @@ describe('App results', () => {
   });
 
   it('moves through the list order with Previous and Next', async () => {
-    const user = await renderResults();
+    const user = await renderRecommendations();
     const previous = screen.getByRole('button', { name: /previous/i });
     const next = screen.getByRole('button', { name: /next/i });
 
@@ -201,7 +201,7 @@ describe('App results', () => {
   });
 
   it('offers a way back to the list from the detail', async () => {
-    const user = await renderResults();
+    const user = await renderRecommendations();
 
     await user.click(row(/Second Job/));
     await user.click(screen.getByRole('button', { name: /all jobs/i }));
@@ -210,7 +210,7 @@ describe('App results', () => {
   });
 
   it('returns to the same place in the list from the detail', async () => {
-    const user = await renderResults();
+    const user = await renderRecommendations();
     document.documentElement.scrollTop = 300;
 
     await user.click(row(/Third Job/));
@@ -222,7 +222,7 @@ describe('App results', () => {
   });
 
   it('returns to an empty upload form with Upload new CV', async () => {
-    const user = await renderResults();
+    const user = await renderRecommendations();
 
     await user.click(screen.getByRole('button', { name: /upload new cv/i }));
 
