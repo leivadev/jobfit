@@ -1,4 +1,5 @@
 import time
+import traceback
 from typing import Annotated
 
 import pandas as pd
@@ -117,16 +118,18 @@ async def recommend(
     except HTTPException:
         errored = True
         raise
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - re-raised as a bare 500
         errored = True
-        logger.exception(
+        # Never the message, and no re-raise for the server to print: it can
+        # quote the CV.
+        logger.error(
             "recommend_unexpected_error",
             exc_type=type(error).__name__,
-            exc_message=str(error),
+            traceback="".join(traceback.format_tb(error.__traceback__)),
             file_size_bytes=file_size_bytes,
             duration_ms=elapsed_ms(),
         )
-        raise
+        raise HTTPException(status_code=500, detail="Internal Server Error") from None
     finally:
         logger.info(
             "recommend_request",

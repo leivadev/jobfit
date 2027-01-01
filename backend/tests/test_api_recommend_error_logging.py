@@ -10,7 +10,8 @@ def test_recommend_unexpected_failure_logs_error_entry_with_exception_info(monke
     state = make_fixture_state()
 
     def broken_encode(texts):
-        raise RuntimeError("bi-encoder exploded")
+        # Library errors can quote their input, so stand in a CV fragment.
+        raise RuntimeError(f"cannot encode {texts[0]}")
 
     monkeypatch.setattr(state.bi_encoder, "encode_query", broken_encode)
 
@@ -33,9 +34,7 @@ def test_recommend_unexpected_failure_logs_error_entry_with_exception_info(monke
     assert len(error_entries) == 1
     error_entry = error_entries[0]
     assert error_entry["exc_type"] == "RuntimeError"
-    assert error_entry["exc_message"] == "bi-encoder exploded"
-    assert "Traceback (most recent call last)" in error_entry["exception"]
-    assert "RuntimeError: bi-encoder exploded" in error_entry["exception"]
+    assert "broken_encode" in error_entry["traceback"]
     assert error_entry["file_size_bytes"] == len(CANDIDATE_PROFILE.encode("utf-8"))
     assert isinstance(error_entry["duration_ms"], float)
 
