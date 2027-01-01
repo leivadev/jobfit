@@ -1,3 +1,16 @@
+import zlib
+
+
+def pack_description(description: str) -> bytes:
+    """Compress a description for holding in memory: ~125k of them uncompressed
+    don't fit the container next to the models."""
+    return zlib.compress(description.encode("utf-8"))
+
+
+def unpack_description(packed: bytes) -> str:
+    return zlib.decompress(packed).decode("utf-8")
+
+
 def build_description(job_text: str, position: str) -> str:
     """Build a display description from a Job Metadata row's `job_text`.
 

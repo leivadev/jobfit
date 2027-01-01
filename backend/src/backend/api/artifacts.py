@@ -3,7 +3,10 @@ import io
 import faiss
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
+from backend.api.descriptions import pack_description
 from backend.config import Settings
 from backend.domain.search import JobSearchIndex
 from backend.r2 import JOBS_INDEX_KEY, JOBS_METADATA_KEY, build_r2_client
@@ -26,9 +29,27 @@ def load_artifacts(
     )
 
     index = faiss.deserialize_index(np.frombuffer(index_bytes, dtype=np.uint8))
-    metadata = pd.read_parquet(io.BytesIO(metadata_bytes))
+    metadata = _read_metadata(metadata_bytes)
 
     return JobSearchIndex(index), metadata
+
+
+def _read_metadata(metadata_bytes: bytes) -> pd.DataFrame:
+    """Read Job Metadata, compressing `description` batch by batch so the whole
+    column is never held uncompressed."""
+    parquet = pq.ParquetFile(io.BytesIO(metadata_bytes))
+    columns = parquet.schema_arrow.names
+    metadata = parquet.read(
+        columns=[name for name in columns if name != "description"]
+    ).to_pandas()
+    if "description" in columns:
+        metadata["description"] = [
+            pack_description(description)
+            for batch in parquet.iter_batches(batch_size=1000, columns=["description"])
+            for description in batch.column(0).to_pylist()
+        ]
+    pa.default_memory_pool().release_unused()
+    return metadata
 
 
 def _get_object_bytes(client, bucket: str, key: str) -> bytes:

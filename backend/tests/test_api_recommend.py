@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.api.app import create_app
+from backend.api.descriptions import pack_description
 from backend.api.rate_limit import RECOMMEND_RATE_LIMIT_PER_MINUTE, limiter
 from backend.api.state import AppState
 from backend.api.upload_limits import MAX_UPLOAD_SIZE_BYTES
@@ -442,9 +443,12 @@ def test_recommend_tiers_the_full_shortlist_before_truncating_to_top_10():
 def make_fixture_state_with_descriptions() -> AppState:
     state = make_fixture_state()
     state.metadata["description"] = [
-        "Build backend services.\n\nMaintain them in Python.",
-        "Write test plans.",
-        "Manage pipelines.",
+        pack_description(description)
+        for description in (
+            "Build backend services.\n\nMaintain them in Python.",
+            "Write test plans.",
+            "Manage pipelines.",
+        )
     ]
     return state
 

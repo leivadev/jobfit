@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from backend.api.artifacts import load_artifacts
+from backend.api.descriptions import unpack_description
 from backend.config import Settings
 from backend.r2 import JOBS_INDEX_KEY, JOBS_METADATA_KEY, build_r2_client
 
@@ -110,3 +111,18 @@ def test_load_artifacts_propagates_errors():
 
     with pytest.raises(RuntimeError):
         load_artifacts(settings, client=client)
+
+
+def test_load_artifacts_holds_descriptions_compressed():
+    index_bytes, metadata_bytes = make_fixture_artifacts()
+    metadata = pd.read_parquet(io.BytesIO(metadata_bytes))
+    descriptions = ["About us.\n\nPython. " * 50, "Tests — QA.", ""]
+    buf = io.BytesIO()
+    metadata.assign(description=descriptions).to_parquet(buf, index=False)
+    client = make_fake_client(index_bytes, buf.getvalue())
+
+    _, loaded = load_artifacts(make_settings(), client=client)
+
+    assert list(loaded.columns) == [*metadata.columns, "description"]
+    assert [unpack_description(d) for d in loaded["description"]] == descriptions
+    assert len(loaded["description"].iloc[0]) < len(descriptions[0]) / 5
