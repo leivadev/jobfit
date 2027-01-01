@@ -4,21 +4,32 @@ BOLD_EMPHASIS_RE = re.compile(r"\*\*(.+?)\*\*")
 ITALIC_EMPHASIS_RE = re.compile(r"\*(.+?)\*")
 BULLET_MARKER_RE = re.compile(r"(?m)^[ \t]*[-*•]\s+")
 WHITESPACE_RE = re.compile(r"\s+")
+LINE_PADDING_RE = re.compile(r"[^\S\n]*\n[^\S\n]*")
+INLINE_WHITESPACE_RE = re.compile(r"[^\S\n]+")
+BLANK_LINES_RE = re.compile(r"\n{3,}")
 CYRILLIC_RE = re.compile(r"[Ѐ-ӿ]")
 CYRILLIC_PARENTHETICAL_RE = re.compile(r"\([^()]*[Ѐ-ӿ][^()]*\)")
 CYRILLIC_PRESENCE_THRESHOLD = 0.2
 
 
 def clean_text(text: str) -> str:
+    """`clean_description` on a single line: the embedding-ready form."""
+    return WHITESPACE_RE.sub(" ", clean_description(text)).strip()
+
+
+def clean_description(text: str) -> str:
     """Normalize line endings, drop Ukrainian/Russian content, strip
-    asterisk emphasis/bullets, collapse whitespace."""
+    asterisk emphasis/bullets, collapse whitespace within lines and runs of
+    blank lines."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = CYRILLIC_PARENTHETICAL_RE.sub("", text)
     text = _strip_cyrillic_lines(text)
     text = BULLET_MARKER_RE.sub("", text)
     text = BOLD_EMPHASIS_RE.sub(r"\1", text)
     text = ITALIC_EMPHASIS_RE.sub(r"\1", text)
-    return WHITESPACE_RE.sub(" ", text).strip()
+    text = LINE_PADDING_RE.sub("\n", text)
+    text = INLINE_WHITESPACE_RE.sub(" ", text)
+    return BLANK_LINES_RE.sub("\n\n", text).strip()
 
 
 def _strip_cyrillic_lines(text: str) -> str:

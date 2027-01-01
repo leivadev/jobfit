@@ -437,3 +437,26 @@ def test_recommend_tiers_the_full_shortlist_before_truncating_to_top_10():
     assert len(positions) == 10
     assert positions[0] == "Perfect Fit Engineer"
     assert "Filler 9" not in positions
+
+
+def make_fixture_state_with_descriptions() -> AppState:
+    state = make_fixture_state()
+    state.metadata["description"] = [
+        "Build backend services.\n\nMaintain them in Python.",
+        "Write test plans.",
+        "Manage pipelines.",
+    ]
+    return state
+
+
+def test_recommend_returns_description_paragraphs_when_metadata_has_them():
+    app = create_app(state_factory=make_fixture_state_with_descriptions)
+    with TestClient(app) as test_client:
+        response = test_client.post(
+            "/recommend",
+            files={"file": ("cv.txt", CANDIDATE_PROFILE.encode("utf-8"), "text/plain")},
+        )
+
+    assert response.json()["results"][0]["description"] == (
+        "Build backend services.\n\nMaintain them in Python."
+    )
