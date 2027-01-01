@@ -17,7 +17,13 @@ export function JobDetail({ recommendation, normalizedScore }: JobDetailProps) {
           <span>Posted 2020-2023</span>
         </p>
       </header>
-      <p className="leading-7 text-gray-700">{recommendation.description}</p>
+      <div data-testid="description" className="space-y-4 leading-7 text-gray-700">
+        {recommendation.description.split('\n\n').map((paragraph, index) => (
+          <p key={index} className="whitespace-pre-line">
+            {paragraph}
+          </p>
+        ))}
+      </div>
     </article>
   );
 }

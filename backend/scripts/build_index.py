@@ -15,7 +15,7 @@ from dataset import deduplicate_jobs, filter_jobs, load_raw_jobs
 from dotenv import load_dotenv
 from index import build_faiss_index, save_artifacts
 from storage import upload_artifacts
-from text import build_job_text, clean_text
+from text import build_job_text, clean_description, clean_text
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
@@ -47,6 +47,10 @@ def build_metadata(df: pd.DataFrame) -> pd.DataFrame:
             "exp_years": deduped["Exp Years"].to_numpy(),
             "keyword": deduped["Primary Keyword"].to_numpy(),
             "job_text": job_text,
+            "description": [
+                clean_description(description)
+                for description in deduped["Long Description"]
+            ],
         }
     )
 

@@ -175,6 +175,17 @@ describe('App recommendations view', () => {
     expect(row(/First Job/)).toHaveAttribute('aria-current', 'true');
   });
 
+  it('renders the description as paragraphs', async () => {
+    const results = [makeRecommendation({ description: 'About us.\n\nPython.\nDocker.' })];
+    render(<App recommend={async () => ({ results })} waitForServer={async () => {}} />);
+    const user = await selectFile(makeCvFile());
+    await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
+    await screen.findByRole('article');
+
+    const paragraphs = screen.getByRole('article').querySelectorAll('[data-testid="description"] p');
+    expect([...paragraphs].map((p) => p.textContent)).toEqual(['About us.', 'Python.\nDocker.']);
+  });
+
   it('shows the detail of the clicked row', async () => {
     const user = await renderRecommendations();
 

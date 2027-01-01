@@ -5,7 +5,7 @@ import pandas as pd
 import structlog
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 
-from backend.api.descriptions import build_description
+from backend.api.descriptions import build_description, unpack_description
 from backend.api.rate_limit import RECOMMEND_RATE_LIMIT, limiter
 from backend.api.schemas import Recommendation, RecommendResponse
 from backend.api.state import AppState
@@ -144,7 +144,11 @@ def _to_recommendation(job: TieredJob, metadata: pd.DataFrame) -> Recommendation
         rerank_score=job.rerank_score,
         exp_years=row["exp_years"],
         keyword=row["keyword"],
-        description=build_description(row["job_text"], row["position"]),
+        description=(
+            unpack_description(row["description"])
+            if "description" in row
+            else build_description(row["job_text"], row["position"])
+        ),
         keyword_match=job.keyword_match,
         exp_distance=job.exp_distance,
     )
