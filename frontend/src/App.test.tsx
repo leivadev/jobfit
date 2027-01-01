@@ -287,7 +287,7 @@ describe('App explanation and limits', () => {
 
   it('states the limits on the landing page and under the Job detail', async () => {
     render(<App recommend={async () => ({ results: [makeRecommendation()] })} waitForServer={async () => {}} />);
-    expect(limits().getByText(/2020-2023/)).toBeInTheDocument();
+    expect(limits().getByText(/data is from 2020-2023/)).toBeInTheDocument();
 
     const user = await selectFile(makeCvFile());
     await user.click(screen.getByRole('button', { name: /recommend jobs/i }));

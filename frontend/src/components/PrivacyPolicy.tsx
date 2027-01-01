@@ -2,24 +2,24 @@ import { InfoDialog } from './InfoDialog';
 
 const SECTIONS = [
   {
-    name: 'Who is responsible',
-    text: 'Leivadev is the controller of your data. Contact: contact@leivadev.com.',
+    name: 'Who runs JobFit',
+    text: 'Leivadev. Contact: contact@leivadev.com.',
   },
   {
     name: 'Your CV',
-    text: 'It is sent encrypted to our server, processed in memory to find matching jobs, and discarded. It is never stored or logged.',
+    text: 'It is sent encrypted to the server, processed in memory to find matching jobs, and discarded. It is never stored or logged, so I cannot see it, its file name or your results.',
+  },
+  {
+    name: 'What I can see',
+    text: 'For each request: when it happened, the file size, how long it took and whether it failed, with the type of error.',
   },
   {
     name: 'Your IP address',
-    text: 'Used to limit how many requests one visitor can send, and held in memory only for that.',
+    text: 'The server holds it in memory to limit how many requests one visitor can send. Cloudflare (website) and Microsoft Azure (server) also receive it, and their technical logs, which I can access, may include it.',
   },
   {
-    name: 'Hosting providers',
-    text: 'Cloudflare serves this website and Microsoft Azure runs the server. They receive your IP address and may keep it in their own technical logs.',
-  },
-  {
-    name: 'Our logs',
-    text: 'For each request we record the file size, how long it took and whether it failed. We use no accounts, cookies or analytics.',
+    name: 'Tracking',
+    text: 'No accounts, cookies or analytics.',
   },
 ];
 
