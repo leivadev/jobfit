@@ -7,7 +7,7 @@ class Recommendation(BaseModel):
     rerank_score: float
     exp_years: str
     keyword: str
-    snippet: str
+    description: str
     keyword_match: bool
     exp_distance: int | None
 

@@ -4,7 +4,7 @@ export interface Recommendation {
   rerank_score: number;
   exp_years: string;
   keyword: string;
-  snippet: string;
+  description: string;
   keyword_match: boolean;
   exp_distance: number | null;
 }
@@ -101,6 +101,11 @@ async function waitUntilHealthy(externalSignal: AbortSignal | undefined, onFirst
     }
     await new Promise((resolve) => setTimeout(resolve, HEALTH_POLL_INTERVAL_MS));
   }
+}
+
+/** Wake the backend on page load so the cold start overlaps with the visitor choosing a CV. */
+export function waitForServer(signal?: AbortSignal, onWaking?: () => void): Promise<void> {
+  return waitUntilHealthy(signal, () => onWaking?.());
 }
 
 async function postRecommend(file: File, signal: AbortSignal): Promise<RecommendResponse> {

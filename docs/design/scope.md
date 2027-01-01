@@ -5,7 +5,7 @@
 - Anonymous CV upload (PDF, DOCX, or plain text).
 - Text extraction, embedding, Job Index search for the top-N most similar Jobs.
 - Cross-encoder rerank of the Bi-encoder's top-20 to improve precision.
-- Simple frontend: upload CV, view ranked Recommendations with score and snippet.
+- Simple frontend: upload CV, view ranked Recommendations with score and full Job description.
 - Public deployment, no login required.
 - Offline quantitative evaluation against the real-CV dataset (Precision@k, Recall@k, MRR) — see `docs/design/evaluation.md`.
 - Job corpus covers all 45 `Primary Keyword` values in the source dataset, not just IT roles (ADR-0008). The dataset has no unified "backend"/"frontend"/"mobile" category; an earlier draft assumed one.
