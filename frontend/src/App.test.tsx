@@ -35,6 +35,8 @@ async function selectFile(file: File) {
   // (e.g. "All Files"), so the client-side pre-check must be the real gate.
   const user = userEvent.setup({ applyAccept: false });
   await user.upload(input, file);
+  const consent = screen.getByRole<HTMLInputElement>('checkbox', { name: /i agree/i });
+  if (!consent.checked) await user.click(consent);
   return user;
 }
 
@@ -277,5 +279,75 @@ describe('App server wake-up on load', () => {
     await user.click(await screen.findByRole('button', { name: /retry/i }));
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     expect(waitForServer).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('App explanation and limits', () => {
+  const limits = () => within(screen.getByRole('list', { name: 'Limits' }));
+
+  it('states the limits on the landing page and under the Job detail', async () => {
+    render(<App recommend={async () => ({ results: [makeRecommendation()] })} waitForServer={async () => {}} />);
+    expect(limits().getByText(/data is from 2020-2023/)).toBeInTheDocument();
+
+    const user = await selectFile(makeCvFile());
+    await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
+    await screen.findByRole('article');
+
+    expect(limits().getByText(/not an ATS score or a hiring decision/)).toBeInTheDocument();
+  });
+
+  it('opens and closes How it works from the header', async () => {
+    render(<App recommend={vi.fn()} waitForServer={async () => {}} />);
+    const user = userEvent.setup();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'How it works' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'How it works' }));
+    expect(dialog.getAllByRole('term').map((term) => term.textContent)).toEqual(['Read', 'Search', 'Rank']);
+
+    await user.click(dialog.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('App privacy consent', () => {
+  const submit = () => screen.getByRole('button', { name: /recommend jobs/i });
+  const consent = () => screen.getByRole('checkbox', { name: /i agree/i });
+
+  it('requires both a file and consent before submitting', async () => {
+    render(<App recommend={vi.fn()} waitForServer={async () => {}} />);
+    const user = userEvent.setup();
+
+    await user.click(consent());
+    expect(submit()).toBeDisabled();
+
+    await selectFile(makeCvFile());
+    expect(submit()).toBeEnabled();
+
+    await user.click(consent());
+    expect(submit()).toBeDisabled();
+  });
+
+  it('opens the policy from the header and from beside the checkbox', async () => {
+    render(<App recommend={vi.fn()} waitForServer={async () => {}} />);
+    const user = userEvent.setup();
+    const triggers = screen.getAllByRole('button', { name: 'Privacy policy' });
+    expect(triggers).toHaveLength(2);
+
+    for (const trigger of triggers) {
+      await user.click(trigger);
+      const dialog = within(screen.getByRole('dialog', { name: 'Privacy policy' }));
+      expect(dialog.getByText(/contact@leivadev\.com/)).toBeInTheDocument();
+      expect(dialog.getByText(/never stored or logged/)).toBeInTheDocument();
+      await user.click(dialog.getByRole('button', { name: 'Close' }));
+    }
+  });
+});
+
+describe('App source link', () => {
+  it('links to the public repository from the header', () => {
+    render(<App recommend={vi.fn()} waitForServer={async () => {}} />);
+
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/leivadev/jobfit');
   });
 });
