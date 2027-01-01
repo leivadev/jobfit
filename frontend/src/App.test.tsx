@@ -343,3 +343,11 @@ describe('App privacy consent', () => {
     }
   });
 });
+
+describe('App source link', () => {
+  it('links to the public repository from the header', () => {
+    render(<App recommend={vi.fn()} waitForServer={async () => {}} />);
+
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/leivadev/jobfit');
+  });
+});
