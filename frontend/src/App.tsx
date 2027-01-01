@@ -9,12 +9,12 @@ import {
   type RecommendResponse,
   type RecommendStage,
 } from './api/client';
+import { Consent } from './components/Consent';
 import { Dropzone } from './components/Dropzone';
 import { EmptyState } from './components/EmptyState';
 import { ErrorBanner, type ErrorVariant } from './components/ErrorBanner';
 import { Header } from './components/Header';
 import { Limits } from './components/Limits';
-import { PrivacyNotice } from './components/PrivacyNotice';
 import { RecommendButton } from './components/RecommendButton';
 import { RecommendationsView } from './components/RecommendationsView';
 import { ServerBanner } from './components/ServerBanner';
@@ -42,11 +42,12 @@ interface AppProps {
 function App({ recommend = defaultRecommend, waitForServer = defaultWaitForServer }: AppProps) {
   const server = useServerStatus(waitForServer);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [hasConsented, setHasConsented] = useState(false);
   const [view, setView] = useState<ViewState>({ kind: 'idle' });
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!selectedFile || view.kind === 'loading') {
+    if (!selectedFile || !hasConsented || view.kind === 'loading') {
       return;
     }
 
@@ -90,9 +91,9 @@ function App({ recommend = defaultRecommend, waitForServer = defaultWaitForServe
         <ServerBanner status={server.status} elapsedSeconds={server.elapsedSeconds} onRetry={server.retry} />
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Dropzone selectedFile={selectedFile} onSelectFile={setSelectedFile} onClear={() => setSelectedFile(null)} />
-          <PrivacyNotice />
+          <Consent checked={hasConsented} onChange={setHasConsented} />
           <RecommendButton
-            disabled={!selectedFile}
+            disabled={!selectedFile || !hasConsented}
             loadingText={view.kind === 'loading' ? LOADING_TEXT[view.stage] : null}
           />
         </form>
