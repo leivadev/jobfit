@@ -1,4 +1,4 @@
-from text import build_job_text, clean_text
+from text import build_job_text, clean_description, clean_text
 
 # Real row from lang-uk/recruitment-dataset-job-descriptions-english
 # (Position="10 + Blockchain Nodes / Masternodes to set up"), preserving its
@@ -103,3 +103,7 @@ def test_clean_text_keeps_english_line_with_few_cyrillic_loanwords():
     result = clean_text(text)
 
     assert result == text
+
+
+def test_clean_description_keeps_paragraph_break_after_empty_bullet():
+    assert clean_description("intro\n- \n\nnext") == "intro\n\nnext"

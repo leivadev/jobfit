@@ -4,7 +4,7 @@ def build_description(job_text: str, position: str) -> str:
     Fallback for Artifacts built before the `description` column existed.
 
     `job_text` is `position + " " + description` with all whitespace collapsed
-    (see `app/dataset.py::build_metadata`), so the position is stripped back off
+    (see `scripts/build_index.py::build_metadata`), so the position is stripped back off
     when it's a leading prefix to avoid repeating it verbatim next to the
     `position` field already in the response.
     """

@@ -24,7 +24,8 @@ def clean_description(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = CYRILLIC_PARENTHETICAL_RE.sub("", text)
     text = _strip_cyrillic_lines(text)
-    text = BULLET_MARKER_RE.sub("", text)
+    # A marker's trailing whitespace can span lines; keep those line breaks.
+    text = BULLET_MARKER_RE.sub(lambda match: "\n" * match[0].count("\n"), text)
     text = BOLD_EMPHASIS_RE.sub(r"\1", text)
     text = ITALIC_EMPHASIS_RE.sub(r"\1", text)
     text = LINE_PADDING_RE.sub("\n", text)
