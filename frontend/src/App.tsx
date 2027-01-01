@@ -12,6 +12,8 @@ import {
 import { Dropzone } from './components/Dropzone';
 import { EmptyState } from './components/EmptyState';
 import { ErrorBanner, type ErrorVariant } from './components/ErrorBanner';
+import { Header } from './components/Header';
+import { Limits } from './components/Limits';
 import { PrivacyNotice } from './components/PrivacyNotice';
 import { RecommendButton } from './components/RecommendButton';
 import { RecommendationsView } from './components/RecommendationsView';
@@ -81,21 +83,25 @@ function App({ recommend = defaultRecommend, waitForServer = defaultWaitForServe
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold text-gray-900">JobFit</h1>
-      <ServerBanner status={server.status} elapsedSeconds={server.elapsedSeconds} onRetry={server.retry} />
-      <PrivacyNotice />
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Dropzone selectedFile={selectedFile} onSelectFile={setSelectedFile} onClear={() => setSelectedFile(null)} />
-        <RecommendButton
-          disabled={!selectedFile}
-          loadingText={view.kind === 'loading' ? LOADING_TEXT[view.stage] : null}
-        />
-      </form>
-      <div>
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 py-10">
+        <h1 className="text-3xl font-semibold text-gray-900">Find the jobs that fit your CV</h1>
+        <ServerBanner status={server.status} elapsedSeconds={server.elapsedSeconds} onRetry={server.retry} />
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <Dropzone selectedFile={selectedFile} onSelectFile={setSelectedFile} onClear={() => setSelectedFile(null)} />
+          <PrivacyNotice />
+          <RecommendButton
+            disabled={!selectedFile}
+            loadingText={view.kind === 'loading' ? LOADING_TEXT[view.stage] : null}
+          />
+        </form>
         {view.kind === 'empty' && <EmptyState />}
         {view.kind === 'error' && <ErrorBanner variant={view.variant} />}
-      </div>
+        <div className="border-t border-gray-200 pt-4">
+          <Limits />
+        </div>
+      </main>
     </div>
   );
 }

@@ -2,7 +2,9 @@ import { useRef, useState, type ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
 import type { Recommendation } from '../api/client';
 import { normalizeScores } from '../lib/normalizeScores';
+import { Header } from './Header';
 import { JobDetail } from './JobDetail';
+import { Limits } from './Limits';
 import { RecommendationList } from './RecommendationList';
 
 interface RecommendationsViewProps {
@@ -40,8 +42,7 @@ export function RecommendationsView({ fileName, recommendations, onUploadNew }: 
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between border-b border-gray-200 px-6 py-3 lg:px-10">
-        <span className="text-lg font-semibold text-gray-900">JobFit</span>
+      <Header>
         <button
           type="button"
           onClick={onUploadNew}
@@ -49,7 +50,7 @@ export function RecommendationsView({ fileName, recommendations, onUploadNew }: 
         >
           Upload new CV
         </button>
-      </header>
+      </Header>
       <main className="flex w-full flex-1 gap-8 px-6 pb-8 pt-6 lg:gap-12 lg:px-10">
         <aside
           className={`w-full min-w-0 space-y-3 md:block md:w-80 md:shrink-0 md:self-start md:[@media(min-height:45rem)]:sticky md:[@media(min-height:45rem)]:top-4 lg:w-96 ${isPhoneDetailOpen ? 'hidden' : ''}`}
@@ -83,6 +84,9 @@ export function RecommendationsView({ fileName, recommendations, onUploadNew }: 
               Next →
             </StepButton>
           </nav>
+          <div className="mt-4">
+            <Limits />
+          </div>
         </div>
       </main>
     </div>

@@ -279,3 +279,31 @@ describe('App server wake-up on load', () => {
     expect(waitForServer).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('App explanation and limits', () => {
+  const limits = () => within(screen.getByRole('list', { name: 'Limits' }));
+
+  it('states the limits on the landing page and under the Job detail', async () => {
+    render(<App recommend={async () => ({ results: [makeRecommendation()] })} waitForServer={async () => {}} />);
+    expect(limits().getByText(/2020-2023/)).toBeInTheDocument();
+
+    const user = await selectFile(makeCvFile());
+    await user.click(screen.getByRole('button', { name: /recommend jobs/i }));
+    await screen.findByRole('article');
+
+    expect(limits().getByText(/not an ATS score or a hiring decision/)).toBeInTheDocument();
+  });
+
+  it('opens and closes How it works from the header', async () => {
+    render(<App recommend={vi.fn()} waitForServer={async () => {}} />);
+    const user = userEvent.setup();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'How it works' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'How it works' }));
+    expect(dialog.getAllByRole('term').map((term) => term.textContent)).toEqual(['Read', 'Search', 'Rank']);
+
+    await user.click(dialog.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
